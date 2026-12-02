@@ -16,6 +16,7 @@ import {
   MultiImageUploadField,
   type UploadedPhoto,
 } from "../fields/MultiImageUploadField";
+import { withCsrfRetry } from "../../lib/csrf";
 import { formatAlbumDate, type GalleryAlbum } from "../../lib/gallery";
 
 export default function NewAlbum() {
@@ -28,7 +29,6 @@ export default function NewAlbum() {
     album_date: "",
     location: "",
     description: "",
-    category: "",
     national_society: "",
     cover_image: "",
     is_published: 1,
@@ -74,10 +74,12 @@ export default function NewAlbum() {
     }
 
     try {
-      const response = await createAlbum({
-        ...form,
-        photos: JSON.stringify(photos),
-      });
+      const response = await withCsrfRetry(() =>
+        createAlbum({
+          ...form,
+          photos: JSON.stringify(photos),
+        }),
+      );
       const created = response?.message;
       await mutate();
       if (created?.name) {
@@ -200,16 +202,6 @@ export default function NewAlbum() {
                   onChange={(e) => updateField("location", e.target.value)}
                   placeholder="Nairobi, Kenya"
                   className={inputClass}
-                />
-              </div>
-
-              <div>
-                <LinkField
-                  doctype="Category"
-                  label={t("forms:category")}
-                  value={form.category}
-                  onChange={(val) => updateField("category", val)}
-                  {...linkFieldClasses}
                 />
               </div>
 
