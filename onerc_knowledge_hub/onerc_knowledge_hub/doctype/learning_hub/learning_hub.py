@@ -34,12 +34,15 @@ class LearningHub(Document):
 
 @frappe.whitelist()
 def increment_view_count(docname):
-	doc = frappe.get_doc("Learning Hub", docname)
+	"""Bump a resource's view counter and return the new total.
 
-	current_views = doc.view_count or 0
-	doc.view_count = current_views + 1
+	The field is `views_count`, not `view_count`: reading the wrong name raised
+	AttributeError and broke opening the record in the Desk altogether.
+	"""
+	views = frappe.db.get_value("Learning Hub", docname, "views_count") or 0
+	views += 1
 
-	# avoid modified timestamp update if needed
-	doc.db_set("view_count", doc.view_count, update_modified=False)
+	# Counting a view is not an edit, so leave the modified timestamp alone.
+	frappe.db.set_value("Learning Hub", docname, "views_count", views, update_modified=False)
 
-	return doc.view_count
+	return views
