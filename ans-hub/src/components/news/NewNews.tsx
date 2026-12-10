@@ -70,26 +70,6 @@ export default function NewNews() {
     }
   );
 
-  // Debug logging for filtering
-  console.log("=== FILTERING DEBUG ===");
-  console.log("Current User:", (userData as any)?.name);
-  console.log("User Roles:", userRoles);
-  console.log("Can Publish:", canPublish);
-  console.log("Current User Data Response:", currentUserData);
-  console.log("User's National Society:", currentUserData?.message?.national_society);
-  console.log("Total Articles Returned:", articlesData?.message?.length || 0);
-
-  if (articlesData?.message) {
-    console.log("\nArticles with Owner and NS comparison:");
-    const userNS = currentUserData?.message?.national_society;
-    articlesData.message.forEach((article: any) => {
-      const ownerNS = article.owner_national_society;
-      const match = userNS === ownerNS ? "✓ MATCH" : "✗ NO MATCH";
-      console.log(`  ${match} | ${article.title}`);
-      console.log(`    Owner: ${article.owner} | Owner NS: ${ownerNS} | User NS: ${userNS}`);
-    });
-  }
-
   const updateField = (field: string, value: any) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
@@ -251,8 +231,12 @@ export default function NewNews() {
   };
 
   const articles = articlesData?.message || [];
+  // Drafts the signed-in member can still edit. Matched on author as well as
+  // owner, because an article entered on somebody's behalf is owned by whoever
+  // keyed it in. Published work lives under All Articles, not here.
+  const me = (userData as any)?.name;
   const myDrafts = articles.filter(
-    (a: any) => a.docstatus === 0 && a.owner === (userData as any)?.name
+    (a: any) => a.docstatus === 0 && (a.owner === me || a.author === me)
   );
   const displayedArticles = activeTab === "my-drafts" ? myDrafts : articles;
 

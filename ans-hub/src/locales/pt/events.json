@@ -35,5 +35,7 @@
   "publishImmediately": "Publicar este evento imediatamente",
   "publishImmediatelyHint": "Deixe desativado para guardar primeiro para revisão.",
   "titleRequired": "O título do evento é obrigatório",
-  "optional": "opcional"
+  "optional": "opcional",
+  "submitFailed": "Não foi possível guardar o evento.",
+  "publishFailed": "Não foi possível alterar a publicação do evento."
 }

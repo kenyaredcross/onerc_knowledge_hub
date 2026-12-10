@@ -35,5 +35,7 @@
   "publishImmediately": "Publish this event immediately",
   "publishImmediatelyHint": "Leave this off to save it for review first.",
   "titleRequired": "An event title is required",
-  "optional": "optional"
+  "optional": "optional",
+  "submitFailed": "Could not save the event.",
+  "publishFailed": "Could not change whether the event is published."
 }

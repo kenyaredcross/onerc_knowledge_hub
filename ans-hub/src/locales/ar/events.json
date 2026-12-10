@@ -35,5 +35,7 @@
   "publishImmediately": "نشر هذا الحدث فورًا",
   "publishImmediatelyHint": "اترك الخيار غير مُحدد لحفظه للمراجعة أولًا.",
   "titleRequired": "عنوان الحدث مطلوب",
-  "optional": "اختياري"
+  "optional": "اختياري",
+  "submitFailed": "تعذر حفظ الحدث.",
+  "publishFailed": "تعذر تغيير حالة نشر الحدث."
 }
