@@ -35,5 +35,7 @@
   "publishImmediately": "Chapisha tukio hili mara moja",
   "publishImmediatelyHint": "Acha bila kuchagua ili kulihifadhi kwa ukaguzi kwanza.",
   "titleRequired": "Jina la tukio linahitajika",
-  "optional": "si lazima"
+  "optional": "si lazima",
+  "submitFailed": "Imeshindikana kuhifadhi tukio.",
+  "publishFailed": "Imeshindikana kubadilisha hali ya kuchapishwa kwa tukio."
 }

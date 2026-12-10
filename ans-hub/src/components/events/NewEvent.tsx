@@ -14,6 +14,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FileUploadField } from "../fields/FileUploadField";
 import { LinkField } from "../fields/LinkField";
+import { frappeErrorMessage } from "../../lib/errors";
 import { withCsrfRetry } from "../../lib/csrf";
 
 type EventField = {
@@ -75,6 +76,10 @@ export default function NewEvent() {
   const [publishNow, setPublishNow] = useState(true);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // What the server actually said, kept separately from the hook's error so a
+  // rejection that never reaches the hook is still reported.
+  const [submitFailure, setSubmitFailure] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const {
     data: optionsData,
@@ -114,6 +119,7 @@ export default function NewEvent() {
     e.preventDefault();
     setValidationError(null);
     setNotice(null);
+    setSubmitFailure(null);
 
     if (!String(values.title || "").trim()) {
       setValidationError(t("events:titleRequired"));
@@ -143,10 +149,12 @@ export default function NewEvent() {
       }
     } catch (err) {
       console.error(err);
+      setSubmitFailure(frappeErrorMessage(err, t("events:submitFailed")));
     }
   };
 
   const togglePublished = async (event: MyEvent) => {
+    setActionError(null);
     try {
       await setPublished({
         name: event.name,
@@ -155,6 +163,7 @@ export default function NewEvent() {
       await refreshMyEvents();
     } catch (err) {
       console.error(err);
+      setActionError(frappeErrorMessage(err, t("events:publishFailed")));
     }
   };
 
@@ -350,10 +359,9 @@ export default function NewEvent() {
   // The event doctype comes from a separate app. If it is missing, or the member
   // lacks contributor access, say so plainly instead of showing a dead form.
   if (optionsError || !options) {
-    const message =
-      (optionsError as any)?.message ||
-      (optionsError as any)?.exception ||
-      t("events:eventsUnavailable");
+    const message = optionsError
+      ? frappeErrorMessage(optionsError, t("events:eventsUnavailable"))
+      : t("events:eventsUnavailable");
 
     return (
       <div className="mx-auto max-w-2xl px-6 py-20 text-center">
@@ -467,11 +475,11 @@ export default function NewEvent() {
               </p>
             )}
 
-            {(validationError || submitError) && (
+            {(validationError || submitFailure || submitError) && (
               <div className="mt-6 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
                 {validationError ||
-                  (submitError as any)?.message ||
-                  "Could not submit the event."}
+                  submitFailure ||
+                  frappeErrorMessage(submitError, t("events:submitFailed"))}
               </div>
             )}
 
@@ -505,6 +513,12 @@ export default function NewEvent() {
           <h2 className="mb-4 text-lg font-bold text-gray-900">
             {t("events:myEvents")}
           </h2>
+
+          {actionError && (
+            <div className="mb-4 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+              {actionError}
+            </div>
+          )}
 
           {myEventsLoading ? (
             <div className="flex justify-center py-10">

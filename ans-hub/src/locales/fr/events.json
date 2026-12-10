@@ -35,5 +35,7 @@
   "publishImmediately": "Publier cet événement immédiatement",
   "publishImmediatelyHint": "Laissez décoché pour l'enregistrer d'abord en vue d'une validation.",
   "titleRequired": "Un titre d'événement est obligatoire",
-  "optional": "facultatif"
+  "optional": "facultatif",
+  "submitFailed": "Impossible d'enregistrer l'événement.",
+  "publishFailed": "Impossible de modifier la publication de l'événement."
 }
